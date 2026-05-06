@@ -1,9 +1,9 @@
 # Práctica DIAS Grupo kilo
 
 ## Integrantes
-Daniel del Pozo Gómez
-Jorge López Rodríguez
-Daniel Fernández Varona
+- Daniel del Pozo Gómez
+- Jorge López Rodríguez
+- Daniel Fernández Varona
 
 ## Repositorio
 https://gitlab.inf.uva.es/daferna/dias2526-kilo.git
@@ -13,8 +13,8 @@ Breve descripción del sistema y del objetivo de la práctica.
 
 # 2. Alcance del trabajo
 ## Funcionalidad trabajada
-CU01 Iniciar sesión
-CU02 Registrar paciente
+- CU01 Iniciar sesión
+- CU02 Registrar paciente
 
 ## Decisiones sobre el alcance funcional
 Indicar qué aspectos de los casos de uso se han simplificado, omitido o adaptado durante el desarrollo.
