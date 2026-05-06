@@ -1,0 +1,21 @@
+[project]
+name = "dias2526-kilo"
+version = "0.1.0"
+description = "Práctica DIAS - Sistema clínico"
+readme = "README.md"
+requires-python = ">=3.12"
+
+[tool.poetry]
+# Desactivamos el modo paquete porque es una API web, no una librería pública
+package-mode = false
+[tool.poetry.dependencies]
+flask = "^3.1.3"
+psycopg2-binary = "^2.9.12"
+flask-sqlalchemy = "^3.1.1"
+python-dotenv = "^1.2.2"
+pyjwt = "^2.12.1"
+
+[dependency-groups]
+dev = [
+    "pytest (>=9.0.3,<10.0.0)"
+]

@@ -1,0 +1,12 @@
+# Entornos virtuales
+.venv/
+__pycache__/
+
+# Archivos de entorno (¡Crítico para la seguridad!)
+.env
+
+# Archivos de la base de datos local
+*.sqlite3
+
+# Herramientas de testeo
+.pytest_cache/
