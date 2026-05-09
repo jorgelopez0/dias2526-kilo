@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ProjectsViewInfo>
-	<DiagramOpenInfos activeDiagramId=".cUWgHmAUhTykQu0">
-		<Info bounds="Re:0.0,0.0,1255.0,595.0" diagramId=".cUWgHmAUhTykQu0" maximized="true" offsetX="0" offsetY="29"/>
+	<DiagramOpenInfos activeDiagramId="rUbdsHmGAqAADgfu">
+		<Info bounds="Re:0.0,0.0,0.0,0.0" diagramId=".cUWgHmAUhTykQu0" maximized="true" offsetX="0" offsetY="0"/>
+		<Info bounds="Re:0.0,0.0,1255.0,595.0" diagramId="rUbdsHmGAqAADgfu" maximized="true" offsetX="34" offsetY="97"/>
 	</DiagramOpenInfos>
 	<DiagramLastActivated>
-		<Diagram id=".cUWgHmAUhTykQu0" time="1778150480261"/>
+		<Diagram id="rUbdsHmGAqAADgfu" time="1778346845167"/>
+		<Diagram id=".cUWgHmAUhTykQu0" time="1778346845111"/>
 		<Diagram id="Use Case Statement" time="0"/>
 		<Diagram id="Use Case" time="0"/>
 		<Diagram id="User Story" time="0"/>
