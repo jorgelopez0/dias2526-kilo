@@ -31,13 +31,21 @@ Explicación de decisiones tomadas.
 
 # 4. Modelo de análisis
 ## 4.1 Casos de uso
-Descripción breve.
+### CU01: Iniciar sesión
+Este caso de uso permite que cualquier Especialista acceda al sistema validando su identidad.
 
 ## 4.2 Clases de análisis
-Explicación de su papel.
+### CU01: Iniciar sesión
+Se han identificado 3 clases: 
+  - *boundary*: **VistaLogin**: Interfaz responsable de capturar las credenciales y mostrar los mensajes de éxito o error.
+  - *controller*: **ControladorLogin**: Gestiona la lógica de la petición, coordinando la búsqueda del especialista y la validación de la clave.
+  - *entity*: **Especialista**: Representa al profesional en el sistema y contiene la lógica para verificar si una contraseña es correcta.
+
+![Análisis](docs/diagramas/images/cd_CU01.png)
 
 ## 4.3 Diagramas de secuencia
-![Secuencia](docs/diagramas/analisis_secuencia.png)
+### CU01: Iniciar sesión:
+![Secuencia](docs/diagramas/images/sd_CU01.png)
 
 ## 4.4 Comentarios
 Decisiones importantes.
