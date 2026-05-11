@@ -34,6 +34,9 @@ Explicación de decisiones tomadas.
 ### CU01: Iniciar sesión
 Este caso de uso permite que cualquier Especialista acceda al sistema validando su identidad.
 
+### CU02: Registrar paciente
+Este caso de uso permite que el Urólogo dé de alta a un nuevo paciente en el sistema introduciendo sus datos personales (nombre, apellidos, DNI, fecha de nacimiento, dirección y teléfono).
+
 ## 4.2 Clases de análisis
 ### CU01: Iniciar sesión
 Se han identificado 3 clases: 
@@ -43,9 +46,20 @@ Se han identificado 3 clases:
 
 ![Análisis](docs/diagramas/images/cd_CU01.png)
 
+### CU02: Registrar paciente
+Se han identificado 3 clases de análisis:  
+- *boundary*: **VistaRegistroPaciente**: Interfaz encargada de capturar los datos del formulario y mostrar los mensajes de confirmación o los errores de validación.
+- *controller*: **ControladorRegistroPaciente**: Orquesta el flujo del registro, coordinando la validación de los datos y la posterior creación de la entidad.
+- *entity*: **Paciente**: Representa al sujeto clínico y encapsula la lógica necesaria para validar que los datos introducidos cumplen con las reglas del dominio (formatos de DNI, obligatoriedad de campos, etc.).
+
+![Análisis](docs/diagramas/images/cd_CU02.png)
+
 ## 4.3 Diagramas de secuencia
 ### CU01: Iniciar sesión:
 ![Secuencia](docs/diagramas/images/sd_CU01.png)
+
+### CU02: Registrar paciente:
+![Secuencia](docs/diagramas/images/sd_CU02.png)
 
 ## 4.4 Comentarios
 Decisiones importantes.
