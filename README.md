@@ -27,7 +27,11 @@ Descripción de las principales clases del dominio.
 ![Dominio](docs/diagramas/dominio.png)
 
 ## 3.3 Comentarios
-Explicación de decisiones tomadas.
+A la hora de la creación del modelo de dominio se han tomado las decisiones:
+
+- **Claves Naturales vs Sustitutos**: hemos mantenido el `dni` como identificador para `Especialista` y `Paciente`, pero hemos introducido `id` para gestionar la clave primaria.
+- **Tipos de datos**: para el atributo `telefono` hemos decidido usar `str` en lugar de `int` para evitar la pérdida de 0's a la izquierda y el `+` para los prefijos internacionales.
+- **Variables delegadas**: las validaciones de los datos recaen únicamente en los objetos del dominio, cumpliendo el patrón Experto en Información
 
 # 4. Modelo de análisis
 ## 4.1 Casos de uso
@@ -47,7 +51,8 @@ Se han identificado 3 clases:
 ![Análisis](docs/diagramas/images/cd_CU01.png)
 
 ### CU02: Registrar paciente
-Se han identificado 3 clases de análisis:  
+Se han identificado 3 clases de análisis: 
+
 - *boundary*: **VistaRegistroPaciente**: Interfaz encargada de capturar los datos del formulario y mostrar los mensajes de confirmación o los errores de validación.
 - *controller*: **ControladorRegistroPaciente**: Orquesta el flujo del registro, coordinando la validación de los datos y la posterior creación de la entidad.
 - *entity*: **Paciente**: Representa al sujeto clínico y encapsula la lógica necesaria para validar que los datos introducidos cumplen con las reglas del dominio (formatos de DNI, obligatoriedad de campos, etc.).
@@ -62,14 +67,15 @@ Se han identificado 3 clases de análisis:
 ![Secuencia](docs/diagramas/images/sd_CU02.png)
 
 ## 4.4 Comentarios
-Decisiones importantes.
+Para asegurar una trazabilidad correcta entre la fase de análisis y la implementación, se ha decidido que los mensajes de los diagramas de secuencia (`checkPassword`, `validData`, `getEspecialista`) tengan los nombres de los métodos en el código. Esto garantiza que cualquier cambio en la lógica se refleje entre la documentación y el código.
 
 # 5. Diseño
 ## 5.1 Arquitectura
-Describir la arquitectura del sistema basada en la separación en capas (domain, application, infrastructure).
-- el papel de cada capa
-- las responsabilidades principales
-- cómo se relacionan entre sí
+Se ha diseñado una **Arquitectura por Capas** para asegurar el *bajo acoplamiento* y la *alta cohesión*.
+
+- **Dominio** (`src/domain`): Es el núcleo puro de la aplicación. No tiene dependencias externas. Contiene las reglas de negocio (validaciones, encriptación...) encapsuladas en `@dataclasses` de Python.
+- **Aplicación** (`src/application`): Actúa como la capa de control (Controladores de los diagramas de análisis). Define los Casos de Uso del sistema coordinando el Dominio con la Infraestructura.
+- **Infraestructura** (`src/infrastructure`): Gestiona los detalles técnicos periféricos, concretamente la persistencia en PostgreSQL mediante el ORM SQLAlchemy y la implementación de los Repositorios.
 
 ## 5.2 Diagrama de arquitectura
 ![Arquitectura](docs/diagramas/arquitectura.png)
@@ -78,22 +84,25 @@ Describir la arquitectura del sistema basada en la separación en capas (domain,
 ![Clases](docs/diagramas/diseno_clases.png)
 
 ## 5.4 Decisiones de diseño
-Describir las principales decisiones de diseño adoptadas, incluyendo:
-- uso de patrones (si aplica)
-- asignación de responsabilidades entre clases y capas
-- organización del código
-
-Por cada decisión relevante, justificar:
-- qué problema resuelve
-- cómo se relaciona con los casos de uso y el modelo de análisis
-- qué impacto tiene en la implementación
+- **Patrón Repositorio**: Se ha utilizado este patrón para aislar la capa de *Aplicación* de los detalles de la base de datos. Los servicios inyectan interfaces de repositorios, permitiendo que la persistencia pueda cambiar (ej. de PostgreSQL a SQLite) sin afectar la lógica del caso de uso.
+- **Separación Modelos Dominio vs ORM**: Las entidades de dominio (`models.py`) son independientes de *SQLAlchemy*. Los modelos de base de datos (`orm_models.py`) se limitan a definir la estructura y restricciones de las tablas. Los repositorios actúan como traductores entre ambos.
+- **Seguridad y JWT**: El hashing de contraseñas hemos decidido que se haga con `werkzeug.security` dentro de la entidad `Especialista`, y la generación del token JWT exigido por los requisitos se ha implementado en el servicio de aplicación correspondiente.
+- **Variables de entorno**: Los datos sensibles (credenciales de BD, `SECRET_KEY`) se inyectan mediante `python-dotenv` y un archivo `.env`.
 
 # 6. Implementación
 ## 6.1 Estructura del código
-Explicación de carpetas.
+- `docs/`: contiene los enunciados y los diagramas.
+- `src/domain`: entidades centrales (`models.py`) implementadas con `@dataclass`.
+- `src/application`: servicios que implementan los casos de uso.
+- `src/infrastructure`: configuración de la base de datos, modelos SQLAlchemy y persistencia.
 
 ## 6.2 Tecnologías
-Lenguaje, librerías, herramientas.
+- **Lenguaje**: Python >= 3.12
+- **Gestión de dependencias**: Poetry
+- **Framework Web**: Flask (Werkzeug)
+- **Base de datos**: PostgreSQL 16 (vía Docker)
+- **ORM y drivers**: Flask-SQLAlchemy, psycopg2-binary
+- **Seguridad**: PyJWT, python-dotenv
 
 ## 6.3 Descripción
 Cómo se ha implementado la funcionalidad.
@@ -122,7 +131,8 @@ poetry run pytest # Esto es un ejemplo
 # 8. Trazabilidad
 | **Caso de uso** | **Dominio** | **Análisis** | **Diseño** | **Código** | **Test** |
 |---|---|---|---|---|---|
-| CUxx | Clase X | Secuencia Y | Servicio Z | modulo.py | test_modulo.py |
+| **CU01** | `Especialista` | `ControladorLogin` | `LoginService` | `src/domain/models.py`, `src/application/login_service.py` | *pendiente* |
+| **CU02** | `Paciente` | `ControladorRegistroPaciente` | `RegistroPacienteService` | `src/domain/models.py`, `src/application/registro_paciente_service.py` | *pendiente* |
 
 # 9. Planificación
 Explicar cómo se ha organizado el trabajo durante las 8 semanas.
