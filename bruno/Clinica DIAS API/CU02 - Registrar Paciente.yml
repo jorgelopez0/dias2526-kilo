@@ -1,0 +1,26 @@
+info:
+  name: CU02 - Registrar Paciente
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://127.0.0.1:5000/api/pacientes
+  body:
+    type: json
+    data: |-
+      {
+        "nombre": "Juan",
+        "apellidos": "Pérez García",
+        "dni": "87654321X",
+        "fecha_nacimiento": "1990-05-15",
+        "direccion": "Calle Mayor 10, Madrid",
+        "telefono": "600123456"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

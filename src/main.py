@@ -1,33 +1,43 @@
 import os
 from flask import Flask, jsonify
-from flask_sqlalchemy import SQLAlchemy
 from dotenv import load_dotenv
 
-# Cargar variables de entorno desde el archivo .env
-load_dotenv()
 
-db = SQLAlchemy()
+from src.infrastructure.database import db
+from src.infrastructure.orm_models import EspecialistaORM, PacienteORM
+
+from src.infrastructure.login_routes import login_bp
+from src.infrastructure.registro_paciente_routes import registro_paciente_bp
+
+# vvariables de entorno archivo .env
+load_dotenv()
 
 def create_app():
     app = Flask(__name__)
     
-    # Configuración de la base de datos PostgreSQL
+    # configuracion de la base de datos
     app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     
-    # Clave secreta para JWT (necesaria para el login)
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
     
-    # Inicializar la base de datos con la app
+    # inicializar la base de datos centralizada
     db.init_app(app)
     
-    # Endpoint de prueba
+    # lee orm_models y crea las tablas en PostgreSQL
+    with app.app_context():
+        db.create_all()
+    
     @app.route('/health', methods=['GET'])
     def health_check():
         return jsonify({
             "status": "ok", 
             "message": "API de la Clínica DIAS funcionando y conectada a PostgreSQL!"
         }), 200
+
+    # registrar rutas
+    app.register_blueprint(login_bp)
+    app.register_blueprint(registro_paciente_bp)
 
     return app
 

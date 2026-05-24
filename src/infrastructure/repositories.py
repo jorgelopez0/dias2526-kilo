@@ -1,6 +1,7 @@
 from src.infrastructure.database import db
 from src.infrastructure.orm_models import EspecialistaORM, PacienteORM
 from src.domain.models import Especialista, Paciente
+from sqlalchemy.exc import IntegrityError
 
 class EspecialistaRepository:
     def getEspecialista(self, username: str) -> Especialista | None:
@@ -41,7 +42,10 @@ class PacienteRepository:
             telefono=paciente.telefono
         )
         
-        db.session.add(orm_paciente)
-        db.session.commit()
-        
-        paciente.id_paciente = orm_paciente.id_paciente
+        try:
+            db.session.add(orm_paciente)
+            db.session.commit()
+            paciente.id_paciente = orm_paciente.id_paciente
+        except IntegrityError:
+            db.session.rollback()
+            raise ValueError(f"Ya existe un paciente con el DNI {paciente.dni}")

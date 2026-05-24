@@ -36,6 +36,8 @@ class RegistroPacienteService:
             telefono=telefono
         )
         
-        self.paciente_repository.save(nuevo_paciente)
-
-        return True, None
+        try:
+            self.paciente_repository.save(nuevo_paciente)
+            return True, []
+        except ValueError as error_bd:
+            return False, [str(error_bd)]
