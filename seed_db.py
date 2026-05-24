@@ -24,7 +24,8 @@ def poblar_base_de_datos():
             num_colegiado="COL-0001",
             username="drhouse",
             password=password_encriptada,
-            email="house@clinicadias.es"
+            email="house@clinicadias.es",
+            especialidad="urologo"
         )
         
         db.session.add(medico_prueba)

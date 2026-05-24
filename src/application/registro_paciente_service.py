@@ -12,8 +12,20 @@ class RegistroPacienteService:
 
     def registerPac(
         self, nombre: str, apellidos: str, dni: str, 
-        fecha_nacimiento: date, direccion: str, telefono: str
+        fecha_nacimiento: date, direccion: str, telefono: str,
+        username_especialista: str
     ) -> Tuple[bool, Optional[List[str]]]:
+
+        from src.infrastructure.repositories import EspecialistaRepository
+        esp_repo = EspecialistaRepository()
+
+        especialista_bd = esp_repo.get_by_username(username_especialista)
+        
+        if not especialista_bd:
+            return False, ["El especialista autenticado ya no existe en el sistema"]
+            
+        if especialista_bd.especialidad != "urologo":
+            return False, ["Acceso denegado: Solo los urólogos pueden registrar pacientes"]
 
         validData, campos_invalidos = Paciente.validData(
             nombre=nombre, 

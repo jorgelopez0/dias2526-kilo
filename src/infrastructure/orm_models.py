@@ -11,6 +11,7 @@ class EspecialistaORM(db.Model):
     username = db.Column(db.String(50), unique=True, nullable=False)
     password = db.Column(db.String(255), nullable=False) # Hash largo
     email = db.Column(db.String(150), unique=True, nullable=False)
+    especialidad = db.Column(db.String(50), nullable=False) 
 
 class PacienteORM(db.Model):
     __tablename__ = 'pacientes'

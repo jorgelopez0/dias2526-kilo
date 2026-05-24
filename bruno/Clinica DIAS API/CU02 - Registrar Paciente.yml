@@ -10,14 +10,16 @@ http:
     type: json
     data: |-
       {
-        "nombre": "Juan",
-        "apellidos": "Pérez García",
-        "dni": "87654321X",
-        "fecha_nacimiento": "1990-05-15",
-        "direccion": "Calle Mayor 10, Madrid",
-        "telefono": "600123456"
+        "nombre": "Alberto",
+        "apellidos": "Gómez Pérez",
+        "dni": "12312312L",
+        "fecha_nacimiento": "1992-01-20",
+        "direccion": "Calle Pequeña, Valladolid",
+        "telefono": "612345678"
       }
-  auth: inherit
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkcmhvdXNlIiwiZG5pIjoiMTIzNDU2NzhaIiwicm9sZSI6ImVzcGVjaWFsaXN0YSIsImV4cCI6MTc3OTY1Mjg4Mn0.PYiCywseVs3l1rMcCobZ9-tnOCpgTYL-8ISMF_B4jn0
 
 settings:
   encodeUrl: true

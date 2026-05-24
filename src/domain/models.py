@@ -20,6 +20,10 @@ class Especialista:
         coincide con el hash guardado en el sistema.
         """
         return check_password_hash(self.password, password_plana)
+    
+@dataclass
+class Urologo(Especialista):
+    especialidad: str = "urologo"
 
 @dataclass
 class Paciente:
