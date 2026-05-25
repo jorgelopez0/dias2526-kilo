@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify, g
 from datetime import datetime
 from src.application.registro_paciente_service import RegistroPacienteService
-from src.infrastructure.repositories import PacienteRepository
+from src.infrastructure.repositories import PacienteRepository, EspecialistaRepository
 from src.infrastructure.security import requiere_token
 
 registro_paciente_bp = Blueprint('registro_paciente', __name__)
@@ -24,8 +24,9 @@ def registrar_paciente():
         return jsonify({"error": "Formato de fecha inválido. Usa YYYY-MM-DD"}), 400
         
     paciente_repo = PacienteRepository()
+    especialista_repo = EspecialistaRepository()
     
-    registro_service = RegistroPacienteService(paciente_repo)
+    registro_service = RegistroPacienteService(paciente_repo, especialista_repo)
     
     # ejecutamos el caso de uso
     es_valido, campos_invalidos = registro_service.registerPac(

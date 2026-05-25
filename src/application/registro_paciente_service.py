@@ -4,20 +4,18 @@ from src.domain.models import Paciente, Urologo
 
 
 class RegistroPacienteService:
-    def __init__(self, paciente_repository):
+    def __init__(self, paciente_repository, especialista_repository):
         """
         Inyectamos el repositorio para guardar al paciente en la base de datos 
         una vez haya pasado todas las validaciones.
         """
         self.paciente_repository = paciente_repository
+        self.especialista_repository = especialista_repository
 
     def registerPac(self, nombre: str, apellidos: str, dni: str, fecha_nacimiento: date, direccion: str, telefono: str, username_especialista: str
     ) -> Tuple[bool, Optional[List[str]]]:
 
-        from src.infrastructure.repositories import EspecialistaRepository
-        esp_repo = EspecialistaRepository()
-
-        especialista_bd = esp_repo.getEspecialista(username_especialista)
+        especialista_bd = self.especialista_repository.getEspecialista(username_especialista)
         
         if not especialista_bd:
             return False, ["El especialista autenticado ya no existe en el sistema"]

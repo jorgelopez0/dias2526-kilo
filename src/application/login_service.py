@@ -2,11 +2,7 @@ import os
 import jwt
 from datetime import datetime, timedelta, timezone
 from typing import Tuple, Optional
-from dotenv import load_dotenv
-
-load_dotenv()
-
-SECRET_KEY = os.getenv("SECRET_KEY", "default")
+from flask import current_app
 
 class LoginService:
     def __init__(self, especialista_repository):
@@ -37,4 +33,5 @@ class LoginService:
             "role": "especialista",
             "exp": datetime.now(timezone.utc) + timedelta(hours=8)
         }
-        return jwt.encode(payload, SECRET_KEY, algorithm="HS256")
+        secret_key = current_app.config['SECRET_KEY']
+        return jwt.encode(payload, secret_key, algorithm="HS256")

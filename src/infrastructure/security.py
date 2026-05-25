@@ -1,6 +1,7 @@
 from functools import wraps
 from flask import request, jsonify, current_app, g
 import jwt
+from src.infrastructure.repositories import EspecialistaRepository
 
 def requiere_token(f):
     """
@@ -24,7 +25,16 @@ def requiere_token(f):
         # validamos que el token sea autentico y no haya caducado
         try:
             payload = jwt.decode(token, current_app.config['SECRET_KEY'], algorithms=["HS256"])
-            g.current_username = payload['sub']
+            username = payload['sub']
+
+            # comprobamos que el especialista del token exista en la base de datos
+            especialista_repo = EspecialistaRepository()
+            especialista = especialista_repo.getEspecialista(username)
+
+            if not especialista:
+                return jsonify({"error": "Acceso denegado: El usuario no existe en el sistema"}), 401
+            
+            g.current_username = username
             
         except jwt.ExpiredSignatureError:
             return jsonify({"error": "El token ha expirado. Por favor, inicia sesión de nuevo"}), 401
