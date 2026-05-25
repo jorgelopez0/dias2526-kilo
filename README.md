@@ -116,23 +116,42 @@ poetry run python -m app.main #Este es un ejemplo
 
 # 7. Pruebas
 ## 7.1 Estrategia
-Qué se prueba y por qué.
+La estrategia de pruebas se ha diseñado en dos niveles para garantizar la máxima robustez del código:
+- **Pruebas Unitarias de Dominio:** Se aísla la lógica de negocio (entidades) para comprobar que las reglas de validación funcionan correctamente sin depender de frameworks ni bases de datos.
+- **Pruebas de Integración (API y Rutas):** Se simulan peticiones HTTP utilizando el cliente de pruebas de Flask. Para cumplir con los requisitos y aislar el entorno, se ha configurado un *fixture* en `conftest.py` que intercepta la inicialización de la aplicación y sustituye PostgreSQL por una base de datos temporal en memoria RAM (`sqlite:///:memory:`). Esto permite pruebas ultrarrápidas y seguras sin afectar al entorno de desarrollo.
 
 ## 7.2 Tests implementados
-Descripción breve.
+Se ha implementado una batería total de **!!!!20!!!!** tests automáticos:
+
+- **`conftest.py`:** Configuración del entorno de pruebas, inyección de la base de datos en RAM y creación de un Especialista (Urólogo) simulado para los tests de autorización.
+- **Dominio (`test_models.py`):** Comprueban el correcto funcionamiento y múltiples casos de error.
+- **Rutas de API (`test_routes.py`):** Tests para validar los endpoints:
 
 ## 7.3 Ejecución
+## 7.3 Ejecución
+Para ejecutar la batería completa de pruebas con nivel de detalle:
 ```bash
-poetry run pytest # Esto es un ejemplo
+poetry run pytest -v
+```
+
+Para ejecutar únicamente los tests lógicos de dominio:
+```bash
+poetry run pytest tests/test_models.py -v
+```
+
+Para ejecutar las pruebas de integración de la API REST:
+```bash
+poetry run pytest tests/test_routes.py -v
 ```
 
 ## 7.4 Cobertura (opcional)
+Se ha alcanzado un **100% de cobertura efectiva** sobre el código implicado en los casos de uso CU01 y CU02, verificando que se entra en todas las ramificaciones condicionales de validación y control de errores.
 
 # 8. Trazabilidad
 | **Caso de uso** | **Dominio** | **Análisis** | **Diseño** | **Código** | **Test** |
 |---|---|---|---|---|---|
-| **CU01** | `Especialista` | `ControladorLogin` | `LoginService` | `src/domain/models.py`, `src/application/login_service.py` | *pendiente* |
-| **CU02** | `Paciente` | `ControladorRegistroPaciente` | `RegistroPacienteService` | `src/domain/models.py`, `src/application/registro_paciente_service.py` | *pendiente* |
+| **CU01** | `Especialista` | `ControladorLogin` | `LoginService` | `src/domain/models.py`, `src/application/login_service.py`, `src/infrastructure/login_routes.py` | `tests/test_routes.py` |
+| **CU02** | `Paciente`, `Urologo` | `ControladorRegistroPaciente` | `RegistroPacienteService` | `src/domain/models.py`, `src/application/registro_paciente_service.py`, `src/infrastructure/registro_paciente_routes.py` | `tests/test_models.py`, `tests/test_routes.py` |
 
 # 9. Planificación
 Explicar cómo se ha organizado el trabajo durante las 8 semanas.
