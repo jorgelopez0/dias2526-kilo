@@ -1,4 +1,5 @@
 import pytest
+from datetime import date
 from src.main import create_app
 from src.infrastructure.database import db
 from src.infrastructure.orm_models import EspecialistaORM
@@ -20,6 +21,9 @@ def client():
                 dni="12345678Z",
                 nombre="Gregory",
                 apellidos="House",
+                fecha_nacimiento=date(1959, 6, 11), 
+                direccion="Calle Princeton 123",    
+                telefono="600999888",               
                 num_colegiado="COL-0001",
                 username="drhouse",
                 password=generate_password_hash("123456"),

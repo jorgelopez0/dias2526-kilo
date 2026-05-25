@@ -24,7 +24,7 @@ Indicar qué aspectos de los casos de uso se han simplificado, omitido o adaptad
 Descripción de las principales clases del dominio.
 
 ## 3.2 Diagrama de dominio
-![Dominio](docs/diagramas/dominio.png)
+![Dominio](docs/diagramas/ModeloDominio.png)
 
 ## 3.3 Comentarios
 A la hora de la creación del modelo de dominio se han tomado las decisiones:

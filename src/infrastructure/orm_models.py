@@ -7,6 +7,9 @@ class EspecialistaORM(db.Model):
     dni = db.Column(db.String(15), unique=True, nullable=False)
     nombre = db.Column(db.String(100), nullable=False)
     apellidos = db.Column(db.String(150), nullable=False)
+    fecha_nacimiento = db.Column(db.Date, nullable=False) 
+    direccion = db.Column(db.String(255), nullable=False) 
+    telefono = db.Column(db.String(20), nullable=False)    
     num_colegiado = db.Column(db.String(50), unique=True, nullable=False)
     username = db.Column(db.String(50), unique=True, nullable=False)
     password = db.Column(db.String(255), nullable=False) # Hash largo

@@ -8,6 +8,9 @@ class Especialista:
     dni: str               
     nombre: str
     apellidos: str
+    fecha_nacimiento: date
+    direccion: str
+    telefono: str
     num_colegiado: str
     username: str
     password: str   # hash
