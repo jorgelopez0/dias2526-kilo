@@ -12,22 +12,26 @@ from src.infrastructure.registro_paciente_routes import registro_paciente_bp
 # vvariables de entorno archivo .env
 load_dotenv()
 
-def create_app():
+def create_app(test_config=False):
     app = Flask(__name__)
     
-    # configuracion de la base de datos
-    app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL')
+    app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'clave_por_defecto_por_si_falla_el_env')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     
-    app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
-    
+    if test_config:
+        app.config['TESTING'] = True
+        app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
+    else:
+        # configuracion de la base de datos
+        app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL')
+        
     # inicializar la base de datos centralizada
     db.init_app(app)
-    
+        
     # lee orm_models y crea las tablas en PostgreSQL
     with app.app_context():
         db.create_all()
-    
+        
     @app.route('/health', methods=['GET'])
     def health_check():
         return jsonify({

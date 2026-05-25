@@ -1,6 +1,6 @@
 from src.infrastructure.database import db
 from src.infrastructure.orm_models import EspecialistaORM, PacienteORM
-from src.domain.models import Especialista, Paciente
+from src.domain.models import Especialista, Paciente, Urologo
 from sqlalchemy.exc import IntegrityError
 
 class EspecialistaRepository:
@@ -14,7 +14,19 @@ class EspecialistaRepository:
         
         if not orm_especialista:
             return None
-            
+        
+        if orm_especialista.especialidad == "urologo":
+            return Urologo(
+                id_especialista=orm_especialista.id_especialista,
+                dni=orm_especialista.dni,
+                nombre=orm_especialista.nombre,
+                apellidos=orm_especialista.apellidos,
+                num_colegiado=orm_especialista.num_colegiado,
+                username=orm_especialista.username,
+                password=orm_especialista.password,
+                email=orm_especialista.email
+            )
+        
         return Especialista(
             id_especialista=orm_especialista.id_especialista,
             dni=orm_especialista.dni,

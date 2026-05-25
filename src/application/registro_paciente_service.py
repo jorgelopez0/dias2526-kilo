@@ -1,6 +1,7 @@
 from typing import Tuple, Optional, List
 from datetime import date
-from src.domain.models import Paciente
+from src.domain.models import Paciente, Urologo
+
 
 class RegistroPacienteService:
     def __init__(self, paciente_repository):
@@ -10,21 +11,18 @@ class RegistroPacienteService:
         """
         self.paciente_repository = paciente_repository
 
-    def registerPac(
-        self, nombre: str, apellidos: str, dni: str, 
-        fecha_nacimiento: date, direccion: str, telefono: str,
-        username_especialista: str
+    def registerPac(self, nombre: str, apellidos: str, dni: str, fecha_nacimiento: date, direccion: str, telefono: str, username_especialista: str
     ) -> Tuple[bool, Optional[List[str]]]:
 
         from src.infrastructure.repositories import EspecialistaRepository
         esp_repo = EspecialistaRepository()
 
-        especialista_bd = esp_repo.get_by_username(username_especialista)
+        especialista_bd = esp_repo.getEspecialista(username_especialista)
         
         if not especialista_bd:
             return False, ["El especialista autenticado ya no existe en el sistema"]
             
-        if especialista_bd.especialidad != "urologo":
+        if not isinstance(especialista_bd, Urologo):
             return False, ["Acceso denegado: Solo los urólogos pueden registrar pacientes"]
 
         validData, campos_invalidos = Paciente.validData(

@@ -1,0 +1,10 @@
+stages:
+  - test
+
+run_tests:
+  stage: test
+  image: python:3.12
+  script:
+    - pip install poetry
+    - poetry install
+    - poetry run pytest -v
