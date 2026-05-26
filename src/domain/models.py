@@ -100,3 +100,66 @@ class ProcedimientoClinico:
             return False, "El procedimiento ya está finalizado"
         self.estado = "finalizado"
         return True, None
+@dataclass
+class AnalistaClinico(Especialista):
+    especialidad: str = "analista_clinico"
+
+@dataclass
+class Analitica:
+    procedimiento_id: int
+    estado: str = "pendiente"
+    id_analitica: Optional[int] = None
+    analista_id: Optional[int] = None
+    fecha_realizacion: Optional[date] = None
+    psa: Optional[float] = None
+    leucocitos: Optional[int] = None
+    hemoglobina: Optional[float] = None
+    hematocrito: Optional[float] = None
+    plaquetas: Optional[int] = None
+    creatinina: Optional[float] = None
+    glucosa: Optional[float] = None
+    colesterol: Optional[float] = None
+    observaciones: Optional[str] = None
+
+    def registrar_resultados(self, analista_id: int, fecha_realizacion: date, psa: float, leucocitos: int, hemoglobina: float, hematocrito: float, plaquetas: int, creatinina: float, glucosa: float, colesterol: float, observaciones: str) -> tuple[bool, Optional[list[str]]]:
+        """
+        Registra los resultados de la analítica validando que los valores sean correctos (CU05).
+        Equivale al mensaje 'registrarResultados' del diagrama de secuencia.
+        """
+        if self.estado == "completada":
+            return False, ["La analítica ya tiene resultados registrados"]
+
+        campos_invalidos = []
+        if psa < 0:
+            campos_invalidos.append("psa")
+        if leucocitos < 0:
+            campos_invalidos.append("leucocitos")
+        if hemoglobina < 0:
+            campos_invalidos.append("hemoglobina")
+        if not (0 <= hematocrito <= 100):
+            campos_invalidos.append("hematocrito")
+        if plaquetas < 0:
+            campos_invalidos.append("plaquetas")
+        if creatinina < 0:
+            campos_invalidos.append("creatinina")
+        if glucosa < 0:
+            campos_invalidos.append("glucosa")
+        if colesterol < 0:
+            campos_invalidos.append("colesterol")
+
+        if campos_invalidos:
+            return False, campos_invalidos
+
+        self.analista_id = analista_id
+        self.fecha_realizacion = fecha_realizacion
+        self.psa = psa
+        self.leucocitos = leucocitos
+        self.hemoglobina = hemoglobina
+        self.hematocrito = hematocrito
+        self.plaquetas = plaquetas
+        self.creatinina = creatinina
+        self.glucosa = glucosa
+        self.colesterol = colesterol
+        self.observaciones = observaciones
+        self.estado = "completada"
+        return True, None
