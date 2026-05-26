@@ -10,6 +10,8 @@ from src.infrastructure.orm_models import EspecialistaORM, PacienteORM, Procedim
 from src.infrastructure.login_routes import login_bp
 from src.infrastructure.registro_paciente_routes import registro_paciente_bp
 
+from src.infrastructure.crear_procedimiento_routes import procedimiento_bp
+
 # variables de entorno archivo .env
 load_dotenv()
 
@@ -18,6 +20,7 @@ def create_app(test_config=False):
     
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'clave_por_defecto_por_si_falla_el_env')
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    
     
     if test_config:
         app.config['TESTING'] = True
@@ -44,6 +47,7 @@ def create_app(test_config=False):
     app.register_blueprint(login_bp)
     app.register_blueprint(registro_paciente_bp)
     app.register_blueprint(alta_paciente_bp)
+    app.register_blueprint(procedimiento_bp)
 
     return app
 

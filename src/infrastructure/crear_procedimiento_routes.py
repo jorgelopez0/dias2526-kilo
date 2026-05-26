@@ -1,10 +1,9 @@
-# src/infrastructure/procedimiento_routes.py
 from flask import Blueprint, request, jsonify, current_app
 from src.application.crear_procedimiento_service import CrearProcedimientoService
 
-procedimiento_blueprint = Blueprint('procedimiento', __name__)
+procedimiento_bp = Blueprint('procedimiento', __name__)
 
-@procedimiento_blueprint.route('/procedimientos', methods=['POST'])
+@procedimiento_bp.route('/procedimientos', methods=['POST'])
 def crear_procedimiento():
     datos = request.get_json()
     id_paciente = datos.get('id_paciente')
