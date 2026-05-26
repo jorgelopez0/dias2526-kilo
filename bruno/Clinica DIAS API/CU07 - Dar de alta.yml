@@ -1,0 +1,17 @@
+info:
+  name: CU07 - Dar de alta
+  type: http
+  seq: 3
+
+http:
+  method: PATCH
+  url: http://127.0.0.1:5000/api/procedimientos/1/alta
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkcmhvdXNlIiwiZG5pIjoiMTIzNDU2NzhaIiwicm9sZSI6ImVzcGVjaWFsaXN0YSIsImV4cCI6MTc3OTgyNzAwN30.7EKVCpP8Xl0CFfHjCkgF503UDm2fmx3ltHfWAr6X8RY
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

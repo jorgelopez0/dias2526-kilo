@@ -2,6 +2,8 @@ from src.infrastructure.database import db
 from src.infrastructure.orm_models import EspecialistaORM, PacienteORM
 from src.domain.models import Especialista, Paciente, Urologo
 from sqlalchemy.exc import IntegrityError
+from src.infrastructure.orm_models import EspecialistaORM, PacienteORM, ProcedimientoClinicoORM
+from src.domain.models import Especialista, Paciente, Urologo, ProcedimientoClinico
 
 class EspecialistaRepository:
     def getEspecialista(self, username: str) -> Especialista | None:
@@ -67,3 +69,33 @@ class PacienteRepository:
         except IntegrityError:
             db.session.rollback()
             raise ValueError(f"Ya existe un paciente con el DNI {paciente.dni}")
+
+class ProcedimientoClinicoRepository:
+    def getById(self, id_procedimiento: int) -> ProcedimientoClinico | None:
+        """
+        Busca un procedimiento clínico por su identificador.
+        Transforma el modelo ORM en una entidad de dominio pura.
+        """
+        orm_proc = ProcedimientoClinicoORM.query.get(id_procedimiento)
+
+        if not orm_proc:
+            return None
+
+        return ProcedimientoClinico(
+            id_procedimiento=orm_proc.id_procedimiento,
+            paciente_id=orm_proc.paciente_id,
+            urologo_id=orm_proc.urologo_id,
+            estado=orm_proc.estado
+        )
+
+    def update(self, procedimiento: ProcedimientoClinico) -> None:
+        """
+        Persiste los cambios de estado del procedimiento.
+        """
+        orm_proc = ProcedimientoClinicoORM.query.get(procedimiento.id_procedimiento)
+
+        if not orm_proc:
+            raise ValueError(f"Procedimiento {procedimiento.id_procedimiento} no encontrado")
+
+        orm_proc.estado = procedimiento.estado
+        db.session.commit()

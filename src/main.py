@@ -2,14 +2,15 @@ import os
 from flask import Flask, jsonify
 from dotenv import load_dotenv
 
+from src.infrastructure.alta_paciente_routes import alta_paciente_bp
 
 from src.infrastructure.database import db
-from src.infrastructure.orm_models import EspecialistaORM, PacienteORM
+from src.infrastructure.orm_models import EspecialistaORM, PacienteORM, ProcedimientoClinicoORM
 
 from src.infrastructure.login_routes import login_bp
 from src.infrastructure.registro_paciente_routes import registro_paciente_bp
 
-# vvariables de entorno archivo .env
+# variables de entorno archivo .env
 load_dotenv()
 
 def create_app(test_config=False):
@@ -42,6 +43,7 @@ def create_app(test_config=False):
     # registrar rutas
     app.register_blueprint(login_bp)
     app.register_blueprint(registro_paciente_bp)
+    app.register_blueprint(alta_paciente_bp)
 
     return app
 
