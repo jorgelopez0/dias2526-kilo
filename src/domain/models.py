@@ -68,3 +68,19 @@ class Paciente:
             
         es_valido = len(campos_invalidos) == 0
         return es_valido, campos_invalidos if not es_valido else None
+
+@dataclass
+class ProcedimientoClinico:
+    paciente_id: int
+    urologo_id: int
+    estado: str = "activo"
+    id_procedimiento: Optional[int] = None
+
+    def setFinished(self) -> tuple[bool, Optional[str]]:
+        """
+        Marca el procedimiento clínico como finalizado (CU07).
+        """
+        if self.estado == "finalizado":
+            return False, "El procedimiento ya está finalizado"
+        self.estado = "finalizado"
+        return True, None

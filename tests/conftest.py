@@ -2,7 +2,7 @@ import pytest
 from datetime import date
 from src.main import create_app
 from src.infrastructure.database import db
-from src.infrastructure.orm_models import EspecialistaORM
+from src.infrastructure.orm_models import EspecialistaORM, PacienteORM, ProcedimientoClinicoORM
 from werkzeug.security import generate_password_hash
 
 @pytest.fixture
@@ -36,3 +36,32 @@ def client():
             yield client
             
             db.drop_all()
+
+@pytest.fixture
+def procedimiento_activo(client):
+    """
+    Crea un paciente y un procedimiento clínico activo asociado al urólogo de prueba.
+    Devuelve el id_procedimiento generado para que el test lo use en la URL.
+    """
+    urologo = EspecialistaORM.query.filter_by(username="drhouse").first()
+
+    paciente = PacienteORM(
+        dni="99999999A",
+        nombre="Paciente",
+        apellidos="Prueba",
+        fecha_nacimiento=date(1980, 1, 1),
+        direccion="Calle Test 1",
+        telefono="600000000"
+    )
+    db.session.add(paciente)
+    db.session.commit()
+
+    procedimiento = ProcedimientoClinicoORM(
+        paciente_id=paciente.id_paciente,
+        urologo_id=urologo.id_especialista,
+        estado="activo"
+    )
+    db.session.add(procedimiento)
+    db.session.commit()
+
+    return procedimiento.id_procedimiento

@@ -26,3 +26,11 @@ class PacienteORM(db.Model):
     fecha_nacimiento = db.Column(db.Date, nullable=False)
     direccion = db.Column(db.String(255), nullable=False)
     telefono = db.Column(db.String(20), nullable=False)
+
+class ProcedimientoClinicoORM(db.Model):
+    __tablename__ = 'procedimientos_clinicos'
+
+    id_procedimiento = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    paciente_id = db.Column(db.Integer, db.ForeignKey('pacientes.id_paciente'), nullable=False)
+    urologo_id = db.Column(db.Integer, db.ForeignKey('especialistas.id_especialista'), nullable=False)
+    estado = db.Column(db.String(20), nullable=False, default="activo")
