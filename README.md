@@ -41,6 +41,12 @@ Este caso de uso permite que cualquier Especialista acceda al sistema validando 
 ### CU02: Registrar paciente
 Este caso de uso permite que el Urólogo dé de alta a un nuevo paciente en el sistema introduciendo sus datos personales (nombre, apellidos, DNI, fecha de nacimiento, dirección y teléfono).
 
+### CU03: Crear Procedimiento Clínico
+Permite al Urólogo dar de alta un nuevo procedimiento clínico para un paciente previamente registrado en el sistema. El sistema garantiza de manera estricta que un paciente solo pueda tener **un único procedimiento activo** en un momento dado.
+
+### CU04: Registrar Informe Clínico Inicial
+Permite al Urólogo introducir los datos clínicos iniciales (antecedentes, síntomas y exploración física) en el procedimiento activo de un paciente. De forma automatizada, la confirmación de este informe desencadena la **creación de una solicitud de analítica** obligatoria asociada al procedimiento.
+
 ## 4.2 Clases de análisis
 ### CU01: Iniciar sesión
 Se han identificado 3 clases: 
@@ -59,12 +65,36 @@ Se han identificado 3 clases de análisis:
 
 ![Análisis](docs/diagramas/images/cd_CU02.png)
 
+### CU03: Crear Procedimiento Clínico
+Se han identificado 4 clases:
+- *boundary*: **PantallaProcedimiento**: Interfaz responsable de capturar la selección del paciente y mostrar los mensajes de éxito o error.
+- *controller*: **ControladorCrearProcedimiento**: Gestiona la lógica de la petición, coordinando la comprobación de estado del paciente y la creación del nuevo procedimiento.
+- *entity*: **Paciente**: Representa al sujeto clínico en el sistema y contiene la lógica para verificar si ya dispone de un procedimiento activo.
+- *entity*: **ProcedimientoClinico**: Representa el nuevo registro que será instanciado en el sistema en caso de cumplir las condiciones.
+![Análisis](docs/diagramas/images/cd_CU03.png)
+
+### CU04: Registrar Informe Clínico Inicial
+Se han identificado 6 clases:
+- *boundary*: **VistaInformeClinico**: Interfaz responsable de capturar los datos clínicos (antecedentes, síntomas y exploración) y confirmar el registro.
+- *controller*: **ControladorRegistrarInforme**: Gestiona la lógica de la petición, coordinando el almacenamiento del informe y la generación automatizada de la orden analítica.
+- *entity*: **ProcedimientoClinico**: Representa el contenedor activo del paciente donde se deben anexar y persistir los nuevos registros médicos.
+- *entity*: **InformeClinicoInicial**: Representa el documento con los datos de la exploración clínica que se instancia en el sistema.
+- *entity*: **Analitica**: Representa la solicitud de prueba médica que se genera de manera obligatoria y automatizada en estado pendiente.
+- *entity*: **Urologo**: Representa al profesional facultativo responsable para salvaguardar la trazabilidad de la firma del informe y la solicitud.
+![Análisis](docs/diagramas/images/cd_CU04.png)
+
 ## 4.3 Diagramas de secuencia
 ### CU01: Iniciar sesión:
 ![Secuencia](docs/diagramas/images/sd_CU01.png)
 
 ### CU02: Registrar paciente:
 ![Secuencia](docs/diagramas/images/sd_CU02.png)
+
+### CU03: Crear Procedimiento Clínico
+![Secuencia](docs/diagramas/images/sd_CU03.png)
+
+### CU04: Registrar Informe Clínico Inicial
+![Secuencia](docs/diagramas/images/sd_CU04.png)
 
 ## 4.4 Comentarios
 Para asegurar una trazabilidad correcta entre la fase de análisis y la implementación, se ha decidido que los mensajes de los diagramas de secuencia (`checkPassword`, `validData`, `getEspecialista`) tengan los nombres de los métodos en el código. Esto garantiza que cualquier cambio en la lógica se refleje entre la documentación y el código.
