@@ -1,9 +1,6 @@
 from flask import Blueprint, jsonify, g
 from src.application.alta_paciente_service import AltaPacienteService
-from src.infrastructure.repositories import (
-    ProcedimientoClinicoRepository,
-    EspecialistaRepository,
-)
+from src.infrastructure.repositories import ProcedimientoClinicoRepository, EspecialistaRepository
 from src.infrastructure.security import requiere_token
 
 alta_paciente_bp = Blueprint('alta_paciente', __name__)
@@ -20,7 +17,7 @@ def dar_de_alta(procedimiento_id):
 
     alta_service = AltaPacienteService(procedimiento_repo, especialista_repo)
 
-    es_valido, error = alta_service.dischargePatient(procedimiento_id, g.current_username)
+    es_valido, error = alta_service.discharge_patient(procedimiento_id, g.current_username)
 
     if es_valido:
         return jsonify({"message": "Paciente dado de alta con éxito"}), 200

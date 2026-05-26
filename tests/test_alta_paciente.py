@@ -1,7 +1,7 @@
 from src.domain.models import ProcedimientoClinico
 
 
-def test_setFinished_procedimiento_activo():
+def test_set_finished_procedimiento_activo():
     """
     Prueba que finalizar un procedimiento activo cambia su estado correctamente.
     """
@@ -10,14 +10,14 @@ def test_setFinished_procedimiento_activo():
         urologo_id=1
     )
 
-    ok, error = procedimiento.setFinished()
+    ok, error = procedimiento.set_finished()
 
     assert ok is True
     assert error is None
     assert procedimiento.estado == "finalizado"
 
 
-def test_setFinished_procedimiento_ya_finalizado():
+def test_set_finished_procedimiento_ya_finalizado():
     """
     Prueba que finalizar un procedimiento ya finalizado devuelve un error.
     """
@@ -27,7 +27,7 @@ def test_setFinished_procedimiento_ya_finalizado():
         estado="finalizado"
     )
 
-    ok, error = procedimiento.setFinished()
+    ok, error = procedimiento.set_finished()
 
     assert ok is False
     assert error is not None
@@ -88,7 +88,6 @@ def test_dar_de_alta_procedimiento_ya_finalizado(client, procedimiento_activo):
     headers = {"Authorization": f"Bearer {token}"}
 
     client.patch(f'/api/procedimientos/{procedimiento_activo}/alta', headers=headers)
-
     response = client.patch(f'/api/procedimientos/{procedimiento_activo}/alta', headers=headers)
 
     data = response.get_json()
