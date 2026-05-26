@@ -1,7 +1,7 @@
 from src.infrastructure.database import db
 from sqlalchemy.exc import IntegrityError
-from src.infrastructure.orm_models import EspecialistaORM, PacienteORM, ProcedimientoClinicoORM
-from src.domain.models import Especialista, Paciente, Urologo, ProcedimientoClinico
+from src.infrastructure.orm_models import EspecialistaORM, PacienteORM, ProcedimientoClinicoORM, AnaliticaORM
+from src.domain.models import Especialista, Paciente, Urologo, AnalistaClinico, ProcedimientoClinico, Analitica
 
 
 class EspecialistaRepository:
@@ -15,22 +15,7 @@ class EspecialistaRepository:
         if not orm_especialista:
             return None
 
-        if orm_especialista.especialidad == "urologo":
-            return Urologo(
-                id_especialista=orm_especialista.id_especialista,
-                dni=orm_especialista.dni,
-                nombre=orm_especialista.nombre,
-                apellidos=orm_especialista.apellidos,
-                fecha_nacimiento=orm_especialista.fecha_nacimiento,
-                direccion=orm_especialista.direccion,
-                telefono=orm_especialista.telefono,
-                num_colegiado=orm_especialista.num_colegiado,
-                username=orm_especialista.username,
-                password=orm_especialista.password,
-                email=orm_especialista.email
-            )
-
-        return Especialista(
+        kwargs = dict(
             id_especialista=orm_especialista.id_especialista,
             dni=orm_especialista.dni,
             nombre=orm_especialista.nombre,
@@ -43,6 +28,13 @@ class EspecialistaRepository:
             password=orm_especialista.password,
             email=orm_especialista.email
         )
+
+        if orm_especialista.especialidad == "urologo":
+            return Urologo(**kwargs)
+        if orm_especialista.especialidad == "analista_clinico":
+            return AnalistaClinico(**kwargs)
+
+        return Especialista(**kwargs)
 
 
 class PacienteRepository:
@@ -146,3 +138,73 @@ class ProcedimientoClinicoRepository:
         db.session.add(orm_proc)
         db.session.commit()
         procedimiento.id_procedimiento = orm_proc.id_procedimiento
+
+
+class AnaliticaRepository:
+    def get_pendientes(self) -> list[Analitica]:
+        """
+        Devuelve todas las analíticas en estado pendiente.
+        """
+        orm_analiticas = AnaliticaORM.query.filter_by(estado="pendiente").all()
+        return [self._to_domain(a) for a in orm_analiticas]
+
+    def get_by_id(self, id_analitica: int) -> Analitica | None:
+        """
+        Busca una analítica por su identificador.
+        """
+        orm_analitica = db.session.get(AnaliticaORM, id_analitica)
+        if not orm_analitica:
+            return None
+        return self._to_domain(orm_analitica)
+
+    def update(self, analitica: Analitica) -> None:
+        """
+        Persiste los resultados de la analítica.
+        """
+        orm_analitica = db.session.get(AnaliticaORM, analitica.id_analitica)
+        if not orm_analitica:
+            raise ValueError(f"Analítica {analitica.id_analitica} no encontrada")
+
+        orm_analitica.estado = analitica.estado
+        orm_analitica.analista_id = analitica.analista_id
+        orm_analitica.fecha_realizacion = analitica.fecha_realizacion
+        orm_analitica.psa = analitica.psa
+        orm_analitica.leucocitos = analitica.leucocitos
+        orm_analitica.hemoglobina = analitica.hemoglobina
+        orm_analitica.hematocrito = analitica.hematocrito
+        orm_analitica.plaquetas = analitica.plaquetas
+        orm_analitica.creatinina = analitica.creatinina
+        orm_analitica.glucosa = analitica.glucosa
+        orm_analitica.colesterol = analitica.colesterol
+        orm_analitica.observaciones = analitica.observaciones
+        db.session.commit()
+
+    def guardar(self, analitica: Analitica) -> None:
+        """
+        Persiste una nueva analítica pendiente en la base de datos.
+        """
+        orm_analitica = AnaliticaORM(
+            procedimiento_id=analitica.procedimiento_id,
+            estado=analitica.estado
+        )
+        db.session.add(orm_analitica)
+        db.session.commit()
+        analitica.id_analitica = orm_analitica.id_analitica
+
+    def _to_domain(self, orm_analitica: AnaliticaORM) -> Analitica:
+        return Analitica(
+            id_analitica=orm_analitica.id_analitica,
+            procedimiento_id=orm_analitica.procedimiento_id,
+            analista_id=orm_analitica.analista_id,
+            estado=orm_analitica.estado,
+            fecha_realizacion=orm_analitica.fecha_realizacion,
+            psa=orm_analitica.psa,
+            leucocitos=orm_analitica.leucocitos,
+            hemoglobina=orm_analitica.hemoglobina,
+            hematocrito=orm_analitica.hematocrito,
+            plaquetas=orm_analitica.plaquetas,
+            creatinina=orm_analitica.creatinina,
+            glucosa=orm_analitica.glucosa,
+            colesterol=orm_analitica.colesterol,
+            observaciones=orm_analitica.observaciones
+        )

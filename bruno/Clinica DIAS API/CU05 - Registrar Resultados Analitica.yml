@@ -1,0 +1,32 @@
+info:
+  name: CU05 - Registrar Resultados Analitica
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: http://127.0.0.1:5000/api/analiticas/1/resultados
+  body:
+    type: json
+    data: |-
+      {
+        "fecha_realizacion": "2025-05-15",
+        "psa": 4.5,
+        "leucocitos": 7000,
+        "hemoglobina": 14.2,
+        "hematocrito": 42.5,
+        "plaquetas": 250000,
+        "creatinina": 0.9,
+        "glucosa": 95.0,
+        "colesterol": 185.0,
+        "observaciones": "Sin anomalías"
+      }
+  auth:
+    type: bearer
+    token: <pega aquí el token devuelto por CU01 - Login (como analista clínico)>
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

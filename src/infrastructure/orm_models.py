@@ -35,3 +35,20 @@ class ProcedimientoClinicoORM(db.Model):
     paciente_id = db.Column(db.Integer, db.ForeignKey('pacientes.id_paciente'), nullable=False)
     urologo_id = db.Column(db.Integer, db.ForeignKey('especialistas.id_especialista'), nullable=False)
     estado = db.Column(db.String(20), nullable=False, default="activo")
+class AnaliticaORM(db.Model):
+    __tablename__ = 'analiticas'
+
+    id_analitica = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    procedimiento_id = db.Column(db.Integer, db.ForeignKey('procedimientos_clinicos.id_procedimiento'), nullable=False)
+    analista_id = db.Column(db.Integer, db.ForeignKey('especialistas.id_especialista'), nullable=True)
+    estado = db.Column(db.String(20), nullable=False, default="pendiente")
+    fecha_realizacion = db.Column(db.Date, nullable=True)
+    psa = db.Column(db.Float, nullable=True)
+    leucocitos = db.Column(db.Integer, nullable=True)
+    hemoglobina = db.Column(db.Float, nullable=True)
+    hematocrito = db.Column(db.Float, nullable=True)
+    plaquetas = db.Column(db.Integer, nullable=True)
+    creatinina = db.Column(db.Float, nullable=True)
+    glucosa = db.Column(db.Float, nullable=True)
+    colesterol = db.Column(db.Float, nullable=True)
+    observaciones = db.Column(db.String(500), nullable=True)
