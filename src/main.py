@@ -11,6 +11,8 @@ from src.infrastructure.login_routes import login_bp
 from src.infrastructure.registro_paciente_routes import registro_paciente_bp
 
 from src.infrastructure.crear_procedimiento_routes import procedimiento_bp
+from src.infrastructure.consulta_procedimiento_routes import consulta_procedimiento_bp
+
 
 # variables de entorno archivo .env
 load_dotenv()
@@ -48,6 +50,8 @@ def create_app(test_config=False):
     app.register_blueprint(registro_paciente_bp)
     app.register_blueprint(alta_paciente_bp)
     app.register_blueprint(procedimiento_bp)
+    app.register_blueprint(consulta_procedimiento_bp)
+
 
     return app
 
