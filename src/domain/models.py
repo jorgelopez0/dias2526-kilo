@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from typing import Optional
 from werkzeug.security import check_password_hash
@@ -17,7 +17,7 @@ class Especialista:
     email: str
     id_especialista: Optional[int] = None  
     
-    def checkPassword(self, password_plana: str) -> bool:
+    def check_password(self, password_plana: str) -> bool:
         """
         Verifica de forma criptográficamente segura si la contraseña plana 
         coincide con el hash guardado en el sistema.
@@ -36,10 +36,11 @@ class Paciente:
     fecha_nacimiento: date
     direccion: str
     telefono: str
-    id_paciente: Optional[int] = None      
+    id_paciente: Optional[int] = None 
+    procedimientos: list['ProcedimientoClinico'] = field(default_factory=list)     
     
     @staticmethod
-    def validData(nombre: str, apellidos: str, dni: str, fecha_nacimiento: date, direccion: str, telefono: str) -> tuple[bool, Optional[list[str]]]:
+    def valid_data(nombre: str, apellidos: str, dni: str, fecha_nacimiento: date, direccion: str, telefono: str) -> tuple[bool, Optional[list[str]]]:
         """
         Valida que los datos del paciente sean correctos (CU02).
         Equivale al mensaje 'validData' del diagrama de secuencia.
@@ -63,11 +64,26 @@ class Paciente:
             
         if not telefono or not len(telefono.replace(" ", "")) >= 7 or not telefono.replace(" ", "").isdigit(): 
             campos_invalidos.append("telefono")
-            
 
             
         es_valido = len(campos_invalidos) == 0
         return es_valido, campos_invalidos if not es_valido else None
+    
+    def tiene_procedimiento_activo(self) -> bool:
+        """
+        Comprueba si el paciente ya tiene un procedimiento en estado activo (CU03)
+        Equivale al mensaje 'tieneProcedimientoActivo()' del diagrama de secuencia
+        """
+        for proc in self.procedimientos:
+            if proc.estado == "activo":
+                return True
+        return False
+
+    def asociar_procedimiento(self, procedimiento: 'ProcedimientoClinico') -> None:
+        """
+        Añade un nuevo procedimiento a la lista del paciente en memoria
+        """
+        self.procedimientos.append(procedimiento)
 
 @dataclass
 class ProcedimientoClinico:
@@ -76,7 +92,7 @@ class ProcedimientoClinico:
     estado: str = "activo"
     id_procedimiento: Optional[int] = None
 
-    def setFinished(self) -> tuple[bool, Optional[str]]:
+    def set_finished(self) -> tuple[bool, Optional[str]]:
         """
         Marca el procedimiento clínico como finalizado (CU07).
         """

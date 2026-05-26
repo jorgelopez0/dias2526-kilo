@@ -11,7 +11,7 @@ class LoginService:
         """
         self.especialista_repository = especialista_repository
 
-    def checkCredentials(self, username: str, password_plana: str) -> Tuple[bool, Optional[str]]:
+    def check_credentials(self, username: str, password_plana: str) -> Tuple[bool, Optional[str]]:
         especialista = self.especialista_repository.getEspecialista(username)
         
         if not especialista:
@@ -26,7 +26,7 @@ class LoginService:
         else:
             return False, "Usuario o contraseña incorrectos"
 
-    def _generarTokenJWT(self, especialista) -> str:
+    def _generar_token_JWT(self, especialista) -> str:
         payload = {
             "sub": especialista.username,
             "dni": especialista.dni,
