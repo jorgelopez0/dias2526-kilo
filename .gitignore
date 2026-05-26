@@ -10,3 +10,5 @@ __pycache__/
 
 # Herramientas de testeo
 .pytest_cache/
+
+.vpprefdata/
