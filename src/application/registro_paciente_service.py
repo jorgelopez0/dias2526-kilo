@@ -6,35 +6,37 @@ from src.domain.models import Paciente, Urologo
 class RegistroPacienteService:
     def __init__(self, paciente_repository, especialista_repository):
         """
-        Inyectamos el repositorio para guardar al paciente en la base de datos 
+        Inyectamos el repositorio para guardar al paciente en la base de datos
         una vez haya pasado todas las validaciones.
         """
         self.paciente_repository = paciente_repository
         self.especialista_repository = especialista_repository
 
-    def registerPac(self, nombre: str, apellidos: str, dni: str, fecha_nacimiento: date, direccion: str, telefono: str, username_especialista: str
-    ) -> Tuple[bool, Optional[List[str]]]:
+    def register_pac(self, nombre: str, apellidos: str, dni: str, fecha_nacimiento: date, direccion: str, telefono: str, username_especialista: str) -> Tuple[bool, Optional[List[str]]]:
+        """
+        Orquesta el CU02: Registrar paciente.
+        Equivale al mensaje 'registerPac' del diagrama de secuencia.
+        """
+        especialista_bd = self.especialista_repository.get_especialista(username_especialista)
 
-        especialista_bd = self.especialista_repository.getEspecialista(username_especialista)
-        
         if not especialista_bd:
             return False, ["El especialista autenticado ya no existe en el sistema"]
-            
+
         if not isinstance(especialista_bd, Urologo):
             return False, ["Acceso denegado: Solo los urólogos pueden registrar pacientes"]
 
-        validData, campos_invalidos = Paciente.validData(
-            nombre=nombre, 
-            apellidos=apellidos, 
-            dni=dni, 
-            fecha_nacimiento=fecha_nacimiento, 
-            direccion=direccion, 
+        valid_data, campos_invalidos = Paciente.valid_data(
+            nombre=nombre,
+            apellidos=apellidos,
+            dni=dni,
+            fecha_nacimiento=fecha_nacimiento,
+            direccion=direccion,
             telefono=telefono
         )
-        
-        if not validData:
+
+        if not valid_data:
             return False, campos_invalidos
-            
+
         nuevo_paciente = Paciente(
             nombre=nombre,
             apellidos=apellidos,
@@ -43,7 +45,7 @@ class RegistroPacienteService:
             direccion=direccion,
             telefono=telefono
         )
-        
+
         try:
             self.paciente_repository.save(nuevo_paciente)
             return True, []

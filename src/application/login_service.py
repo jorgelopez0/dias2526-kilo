@@ -1,32 +1,35 @@
-import os
 import jwt
 from datetime import datetime, timedelta, timezone
 from typing import Tuple, Optional
 from flask import current_app
 
+
 class LoginService:
     def __init__(self, especialista_repository):
         """
-        Inyectamos el repositorio del especialista. 
+        Inyectamos el repositorio del especialista.
         """
         self.especialista_repository = especialista_repository
 
-    def checkCredentials(self, username: str, password_plana: str) -> Tuple[bool, Optional[str]]:
-        especialista = self.especialista_repository.getEspecialista(username)
-        
+    def check_credentials(self, username: str, password_plana: str) -> Tuple[bool, Optional[str]]:
+        """
+        Orquesta el CU01: Iniciar sesión.
+        Equivale al mensaje 'checkCredentials' del diagrama de secuencia.
+        """
+        especialista = self.especialista_repository.get_especialista(username)
+
         if not especialista:
             return False, "Usuario o contraseña incorrectos"
 
-        valid_credentials = especialista.checkPassword(password_plana)
+        valid_credentials = especialista.check_password(password_plana)
 
         if valid_credentials:
-            token_jwt = self._generarTokenJWT(especialista)
+            token_jwt = self._generar_token_jwt(especialista)
             return True, token_jwt
-        
-        else:
-            return False, "Usuario o contraseña incorrectos"
 
-    def _generarTokenJWT(self, especialista) -> str:
+        return False, "Usuario o contraseña incorrectos"
+
+    def _generar_token_jwt(self, especialista) -> str:
         payload = {
             "sub": especialista.username,
             "dni": especialista.dni,

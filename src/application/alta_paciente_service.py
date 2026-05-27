@@ -10,8 +10,12 @@ class AltaPacienteService:
         self.procedimiento_repository = procedimiento_repository
         self.especialista_repository = especialista_repository
 
-    def dischargePatient(self, procedimiento_id: int, username_especialista: str) -> Tuple[bool, Optional[str]]:
-        especialista_bd = self.especialista_repository.getEspecialista(username_especialista)
+    def discharge_patient(self, procedimiento_id: int, username_especialista: str) -> Tuple[bool, Optional[str]]:
+        """
+        Orquesta el CU07: Dar de alta al paciente.
+        Equivale al mensaje 'dischargePatient' del diagrama de secuencia.
+        """
+        especialista_bd = self.especialista_repository.get_especialista(username_especialista)
 
         if not especialista_bd:
             return False, "El especialista autenticado ya no existe en el sistema"
@@ -19,12 +23,12 @@ class AltaPacienteService:
         if not isinstance(especialista_bd, Urologo):
             return False, "Acceso denegado: Solo los urólogos pueden dar de alta a un paciente"
 
-        procedimiento = self.procedimiento_repository.getById(procedimiento_id)
+        procedimiento = self.procedimiento_repository.get_by_id(procedimiento_id)
 
         if not procedimiento:
             return False, "El procedimiento clínico no existe"
 
-        ok, error = procedimiento.setFinished()
+        ok, error = procedimiento.set_finished()
 
         if not ok:
             return False, error
