@@ -11,6 +11,7 @@ from src.infrastructure.alta_paciente_routes import alta_paciente_bp
 from src.infrastructure.consulta_procedimiento_routes import consulta_procedimiento_bp
 from src.infrastructure.crear_procedimiento_routes import procedimiento_bp
 from src.infrastructure.registro_analitica_routes import registro_analitica_bp
+from src.infrastructure.registrar_informe_routes import registrar_informe_bp
 
 load_dotenv()
 
@@ -42,6 +43,7 @@ def create_app(test_config=False):
     app.register_blueprint(consulta_procedimiento_bp)
     app.register_blueprint(procedimiento_bp)
     app.register_blueprint(registro_analitica_bp)
+    app.register_blueprint(registrar_informe_bp)
 
     return app
 

@@ -217,11 +217,12 @@ Se ha diseñado una **Arquitectura por Capas** para asegurar el *bajo acoplamien
 ```
 src/
 ├── domain/
-│   └── models.py              # Entidades de dominio y lógica de negocio
+│   └── models.py              # Entidades de dominio y lógica de negocio (Actualizado con CU03 y CU04)
 ├── application/
 │   ├── login_service.py
 │   ├── registro_paciente_service.py
 │   ├── crear_procedimiento_service.py
+│   ├── registrar_informe_service.py   # <-- NUEVO: Servicio para el CU04
 │   ├── alta_paciente_service.py
 │   ├── consulta_procedimiento_service.py
 │   └── registro_analitica_service.py
@@ -233,14 +234,17 @@ src/
 │   ├── login_routes.py
 │   ├── registro_paciente_routes.py
 │   ├── crear_procedimiento_routes.py
+│   ├── registrar_informe_routes.py    # <-- NUEVO: Endpoint Flask para el CU04
 │   ├── alta_paciente_routes.py
 │   ├── consulta_procedimiento_routes.py
 │   └── registro_analitica_routes.py
 └── main.py                    # Factoría de la aplicación Flask
 tests/
 ├── conftest.py                # Fixtures compartidos (BD en memoria, usuarios de prueba)
-├── test_models.py             # Pruebas unitarias de dominio
+├── test_models.py             # Pruebas unitarias de dominio (Actualizado con CU03 y CU04)
 ├── test_routes.py             # Pruebas de integración CU01 y CU02
+├── test_crear_procedimiento.py     # <-- NUEVO: Pruebas de integración CU03
+├── test_registrar_informe.py       # <-- NUEVO: Pruebas de integración CU04
 ├── test_alta_paciente.py      # Pruebas de integración CU07
 ├── test_consulta_procedimiento.py  # Pruebas de integración CU06
 └── test_registro_analitica.py # Pruebas de integración CU05

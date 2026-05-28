@@ -91,6 +91,8 @@ class ProcedimientoClinico:
     urologo_id: int
     estado: str = "activo"
     id_procedimiento: Optional[int] = None
+    informe: Optional[InformeClinicoInicial] = None
+    analiticas: list['Analitica'] = field(default_factory=list)
 
     def set_finished(self) -> tuple[bool, Optional[str]]:
         """
@@ -99,6 +101,21 @@ class ProcedimientoClinico:
         if self.estado == "finalizado":
             return False, "El procedimiento ya está finalizado"
         self.estado = "finalizado"
+        return True, None
+    
+    def registrar_actuaciones(self, nuevo_informe: InformeClinicoInicial, nueva_analitica: Analitica) -> tuple[bool, Optional[str]]:
+        """
+        Asocia el informe y la analítica automática al procedimiento.
+        Equivale al mensaje 'asociarActuaciones' de tu diagrama de secuencia.
+        """
+        if self.estado != "activo":
+            return False, "No se puede añadir un informe a un procedimiento finalizado."
+        
+        if self.informe is not None:
+            return False, "Este procedimiento ya tiene un informe inicial registrado."
+
+        self.informe = nuevo_informe
+        self.analiticas.append(nueva_analitica)
         return True, None
 @dataclass
 class AnalistaClinico(Especialista):
@@ -109,6 +126,7 @@ class Analitica:
     procedimiento_id: int
     estado: str = "pendiente"
     id_analitica: Optional[int] = None
+    urologo_solicitante_id: int
     analista_id: Optional[int] = None
     fecha_realizacion: Optional[date] = None
     psa: Optional[float] = None
@@ -163,3 +181,12 @@ class Analitica:
         self.observaciones = observaciones
         self.estado = "completada"
         return True, None
+
+@dataclass
+class InformeClinicoInicial:
+    procedimiento_id: int
+    urologo_id: int
+    antecedentes: str
+    sintomas: str
+    exploracion: str
+    id_informe: Optional[int] = None
