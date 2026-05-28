@@ -103,8 +103,11 @@ def analitica_pendiente(procedimiento_activo):
     Crea una analítica en estado pendiente asociada al procedimiento activo de prueba.
     Devuelve el id_analitica generado.
     """
+    urologo = EspecialistaORM.query.filter_by(username="drhouse").first()
+
     analitica = AnaliticaORM(
         procedimiento_id=procedimiento_activo,
+        urologo_solicitante_id=urologo.id_especialista,
         estado="pendiente"
     )
     db.session.add(analitica)

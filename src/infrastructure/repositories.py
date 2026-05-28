@@ -1,7 +1,7 @@
 from src.infrastructure.database import db
 from sqlalchemy.exc import IntegrityError
-from src.infrastructure.orm_models import EspecialistaORM, PacienteORM, ProcedimientoClinicoORM, AnaliticaORM
-from src.domain.models import Especialista, Paciente, Urologo, AnalistaClinico, ProcedimientoClinico, Analitica
+from src.infrastructure.orm_models import EspecialistaORM, PacienteORM, ProcedimientoClinicoORM, InformeClinicoInicialORM, AnaliticaORM
+from src.domain.models import Especialista, Paciente, Urologo, AnalistaClinico, ProcedimientoClinico, InformeClinicoInicial, Analitica
 
 
 class EspecialistaRepository:
@@ -62,15 +62,15 @@ class PacienteRepository:
 
     def obtener_por_id(self, id_paciente: int) -> Paciente | None:
         """
-        Busca un paciente por su ID numérico.
-        Transforma el modelo ORM en una entidad de Dominio pura.
+        Busca un paciente por su ID numérico, cargando también sus procedimientos
+        para permitir la validación de dominio (tiene_procedimiento_activo).
         """
         orm_paciente = db.session.get(PacienteORM, id_paciente)
 
         if not orm_paciente:
             return None
 
-        return Paciente(
+        paciente = Paciente(
             id_paciente=orm_paciente.id_paciente,
             nombre=orm_paciente.nombre,
             apellidos=orm_paciente.apellidos,
@@ -79,6 +79,17 @@ class PacienteRepository:
             direccion=orm_paciente.direccion,
             telefono=orm_paciente.telefono
         )
+
+        procs = ProcedimientoClinicoORM.query.filter_by(paciente_id=id_paciente).all()
+        for p in procs:
+            paciente.procedimientos.append(ProcedimientoClinico(
+                id_procedimiento=p.id_procedimiento,
+                paciente_id=p.paciente_id,
+                urologo_id=p.urologo_id,
+                estado=p.estado
+            ))
+
+        return paciente
 
 
 class ProcedimientoClinicoRepository:
@@ -98,6 +109,12 @@ class ProcedimientoClinicoRepository:
             urologo_id=orm_proc.urologo_id,
             estado=orm_proc.estado
         )
+
+    def obtener_por_id(self, id_procedimiento: int) -> ProcedimientoClinico | None:
+        """
+        Alias de get_by_id para compatibilidad con servicios en español.
+        """
+        return self.get_by_id(id_procedimiento)
 
     def update(self, procedimiento: ProcedimientoClinico) -> None:
         """
@@ -138,6 +155,45 @@ class ProcedimientoClinicoRepository:
         db.session.add(orm_proc)
         db.session.commit()
         procedimiento.id_procedimiento = orm_proc.id_procedimiento
+
+
+class InformeRepository:
+    def guardar(self, informe: InformeClinicoInicial) -> None:
+        """
+        Persiste un nuevo informe clínico inicial en la base de datos.
+        """
+        orm_informe = InformeClinicoInicialORM(
+            procedimiento_id=informe.procedimiento_id,
+            urologo_id=informe.urologo_id,
+            antecedentes=informe.antecedentes,
+            sintomas=informe.sintomas,
+            exploracion=informe.exploracion
+        )
+        try:
+            db.session.add(orm_informe)
+            db.session.commit()
+            informe.id_informe = orm_informe.id_informe
+        except IntegrityError:
+            db.session.rollback()
+            raise ValueError("Este procedimiento ya tiene un informe clínico inicial registrado.")
+
+    def get_by_procedimiento_id(self, procedimiento_id: int) -> InformeClinicoInicial | None:
+        """
+        Busca el informe clínico inicial de un procedimiento.
+        """
+        orm_informe = InformeClinicoInicialORM.query.filter_by(procedimiento_id=procedimiento_id).first()
+
+        if not orm_informe:
+            return None
+
+        return InformeClinicoInicial(
+            id_informe=orm_informe.id_informe,
+            procedimiento_id=orm_informe.procedimiento_id,
+            urologo_id=orm_informe.urologo_id,
+            antecedentes=orm_informe.antecedentes,
+            sintomas=orm_informe.sintomas,
+            exploracion=orm_informe.exploracion
+        )
 
 
 class AnaliticaRepository:
@@ -185,6 +241,7 @@ class AnaliticaRepository:
         """
         orm_analitica = AnaliticaORM(
             procedimiento_id=analitica.procedimiento_id,
+            urologo_solicitante_id=analitica.urologo_solicitante_id,
             estado=analitica.estado
         )
         db.session.add(orm_analitica)
@@ -195,6 +252,7 @@ class AnaliticaRepository:
         return Analitica(
             id_analitica=orm_analitica.id_analitica,
             procedimiento_id=orm_analitica.procedimiento_id,
+            urologo_solicitante_id=orm_analitica.urologo_solicitante_id,
             analista_id=orm_analitica.analista_id,
             estado=orm_analitica.estado,
             fecha_realizacion=orm_analitica.fecha_realizacion,

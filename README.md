@@ -115,7 +115,7 @@ Se han identificado 3 clases de análisis:
 
 ### CU03: Crear Procedimiento Clínico
 Se han identificado 4 clases:
-- *boundary*: **PantallaProcedimiento**: Interfaz responsable de capturar la selección del paciente y mostrar los mensajes de éxito o error.
+- *boundary*: **VistaProcedimiento**: Interfaz responsable de capturar la selección del paciente y mostrar los mensajes de éxito o error.
 - *controller*: **ControladorCrearProcedimiento**: Gestiona la lógica de la petición, coordinando la comprobación de estado del paciente y la creación del nuevo procedimiento.
 - *entity*: **Paciente**: Contiene la lógica para verificar si ya dispone de un procedimiento activo.
 - *entity*: **ProcedimientoClinico**: Representa el nuevo registro que será instanciado en el sistema en caso de cumplir las condiciones.
@@ -135,7 +135,7 @@ Se han identificado 6 clases:
 
 ### CU05: Registrar resultados de analítica
 Se han identificado 4 clases:
-- *boundary*: **VistaAnaliticasPendientes**: Interfaz que muestra la lista de analíticas pendientes y recoge los resultados introducidos por el analista.
+- *boundary*: **VistaAnaliticaPendientes**: Interfaz que muestra la lista de analíticas pendientes y recoge los resultados introducidos por el analista.
 - *controller*: **ControladorRegistroAnalitica**: Orquesta la consulta de pendientes y la validación y persistencia de los resultados.
 - *entity*: **Analitica**: Encapsula los datos de la prueba y la lógica de validación de los valores clínicos (rangos, tipos).
 - *entity*: **AnalistaClinico**: Especialista responsable del registro, necesario para la trazabilidad del analista informante.
@@ -335,11 +335,11 @@ Para los casos de uso con múltiples actores (CU05), se dispone del *fixture* `a
 
 ## 7.2 Tests implementados
 
-Se ha implementado una batería total de **41 tests** automáticos distribuidos en cinco ficheros:
+Se ha implementado una batería total de **50 tests** automáticos distribuidos en siete ficheros:
 
 | Fichero                          | CUs cubiertos  | Tests | Tipo                   |
 | -------------------------------- | -------------- | ----- | ---------------------- |
-| `test_models.py`                 | CU02 (dominio) | 8     | Unitario               |
+| `test_models.py`                 | CU02, CU03, CU04 (dominio) | 11    | Unitario               |
 | `test_routes.py`                 | CU01, CU02     | 12    | Integración            |
 | `test_alta_paciente.py`          | CU07           | 6     | Unitario + Integración |
 | `test_consulta_procedimiento.py` | CU06           | 5     | Integración            |
@@ -361,6 +361,8 @@ Para ejecutar únicamente los tests de un caso de uso concreto:
 poetry run pytest tests/test_registro_analitica.py -v
 poetry run pytest tests/test_consulta_procedimiento.py -v
 poetry run pytest tests/test_alta_paciente.py -v
+poetry run pytest tests/test_crear_procedimiento.py -v
+poetry run pytest tests/test_registrar_informe.py -v
 ```
 
 Para ejecutar únicamente los tests unitarios de dominio:
@@ -381,8 +383,8 @@ Se ha verificado cobertura efectiva sobre todos los casos de uso implementados (
 | --------------- | ------------------------------------------------------------ | ---------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | **CU01**        | `Especialista`                                               | `ControladorLogin`                 | `LoginService`                 | `models.py`, `login_service.py`, `login_routes.py`                                                      | `test_routes.py`                   |
 | **CU02**        | `Paciente`, `Urologo`                                        | `ControladorRegistroPaciente`      | `RegistroPacienteService`      | `models.py`, `registro_paciente_service.py`, `registro_paciente_routes.py`                              | `test_models.py`, `test_routes.py` |
-| **CU03**        | `Paciente`, `ProcedimientoClinico`                           | `ControladorCrearProcedimiento`    | `CrearProcedimientoService`    | `models.py`, `crear_procedimiento_service.py`, `crear_procedimiento_routes.py`, `repositories.py`       | —                                  |
-| **CU04**        | `ProcedimientoClinico`, `InformeClinicoInicial`, `Analitica` | `ControladorRegistrarInforme`      | `RegistrarInformeService`      | —                                                                                                       | —                                  |
+| **CU03**        | `Paciente`, `ProcedimientoClinico`                           | `ControladorCrearProcedimiento`    | `CrearProcedimientoService`    | `models.py`, `crear_procedimiento_service.py`, `crear_procedimiento_routes.py`, `repositories.py`       | `test_crear_procedimiento.py`      |
+| **CU04**        | `ProcedimientoClinico`, `InformeClinicoInicial`, `Analitica` | `ControladorRegistrarInforme`      | `RegistrarInformeService`      | `models.py`, `registrar_informe_service.py`, `registrar_informe_routes.py`, `repositories.py`           | `test_registrar_informe.py`        |
 | **CU05**        | `AnalistaClinico`, `Analitica`                               | `ControladorRegistroAnalitica`     | `RegistroAnaliticaService`     | `models.py`, `registro_analitica_service.py`, `registro_analitica_routes.py`, `repositories.py`         | `test_registro_analitica.py`       |
 | **CU06**        | `ProcedimientoClinico`                                       | `ControladorConsultaProcedimiento` | `ConsultaProcedimientoService` | `models.py`, `consulta_procedimiento_service.py`, `consulta_procedimiento_routes.py`, `repositories.py` | `test_consulta_procedimiento.py`   |
 | **CU07**        | `ProcedimientoClinico`                                       | `ControladorAltaPaciente`          | `AltaPacienteService`          | `models.py`, `alta_paciente_service.py`, `alta_paciente_routes.py`, `repositories.py`                   | `test_alta_paciente.py`            |

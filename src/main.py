@@ -3,7 +3,7 @@ from flask import Flask, jsonify
 from dotenv import load_dotenv
 
 from src.infrastructure.database import db
-from src.infrastructure.orm_models import EspecialistaORM, PacienteORM, ProcedimientoClinicoORM, AnaliticaORM
+from src.infrastructure.orm_models import EspecialistaORM, PacienteORM, ProcedimientoClinicoORM, InformeClinicoInicialORM, AnaliticaORM
 
 from src.infrastructure.login_routes import login_bp
 from src.infrastructure.registro_paciente_routes import registro_paciente_bp

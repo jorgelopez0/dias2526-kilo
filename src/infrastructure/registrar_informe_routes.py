@@ -1,47 +1,43 @@
-
-from flask import Blueprint, request, jsonify, current_app
-# Importamos el decorador que han creado tus compañeros para validar el JWT
-from src.infrastructure.security import requiere_token 
+from flask import Blueprint, request, jsonify, g
 from src.application.registrar_informe_service import RegistrarInformeService
+from src.infrastructure.repositories import ProcedimientoClinicoRepository, InformeRepository, AnaliticaRepository, EspecialistaRepository
+from src.infrastructure.security import requiere_token
 
-registrar_informe_blueprint = Blueprint('registrar_informe', __name__)
+registrar_informe_bp = Blueprint('registrar_informe', __name__)
 
-@registrar_informe_blueprint.route('/procedimientos/<int:procedimiento_id>/informe', methods=['POST'])
-@requiere_token  # Protegemos el endpoint: solo especialistas con JWT válido pueden pasar
-def registrar_informe(usuario_actual, procedimiento_id):
+
+@registrar_informe_bp.route('/api/procedimientos/<int:procedimiento_id>/informe', methods=['POST'])
+@requiere_token
+def registrar_informe(procedimiento_id):
     """
-    Endpoint para el CU04.
-    El parámetro 'usuario_actual' lo inyecta automáticamente el decorador @requiere_token.
+    Endpoint para el CU04: Registrar informe clínico inicial.
     """
     datos = request.get_json()
-    antecedentes = datos.get('antecedentes')
-    sintomas = datos.get('sintomas')
-    exploracion = datos.get('exploracion')
 
-    if not antecedentes or not sintomas or not exploracion:
+    campos_esperados = ['antecedentes', 'sintomas', 'exploracion']
+    if not datos or not all(campo in datos and datos[campo] for campo in campos_esperados):
         return jsonify({"error": "Faltan datos obligatorios del informe"}), 400
 
-    # Asumimos que el payload del token devuelve el ID del especialista autenticado
-    urologo_id = usuario_actual.get('id') #'id_especialista'
-
-    # Instanciamos el servicio con los repositorios
     servicio = RegistrarInformeService(
-        procedimiento_repository=current_app.procedimiento_repo,
-        informe_repository=current_app.informe_repo,
-        analitica_repository=current_app.analitica_repo
+        procedimiento_repository=ProcedimientoClinicoRepository(),
+        informe_repository=InformeRepository(),
+        analitica_repository=AnaliticaRepository(),
+        especialista_repository=EspecialistaRepository()
     )
 
     exito, error_mensaje = servicio.ejecutar(
         procedimiento_id=procedimiento_id,
-        urologo_id=urologo_id,
-        antecedentes=antecedentes,
-        sintomas=sintomas,
-        exploracion=exploracion
+        username=g.current_username,
+        antecedentes=datos['antecedentes'],
+        sintomas=datos['sintomas'],
+        exploracion=datos['exploracion']
     )
 
     if not exito:
+        if "Acceso denegado" in error_mensaje:
+            return jsonify({"error": error_mensaje}), 403
+        if "no existe" in error_mensaje:
+            return jsonify({"error": error_mensaje}), 404
         return jsonify({"error": error_mensaje}), 409
 
-    return jsonify({
-        "mensaje": "Informe registrado y analítica solicitada automáticamente con éxito."
-    }), 201
+    return jsonify({"mensaje": "Informe registrado y analítica solicitada automáticamente con éxito."}), 201
