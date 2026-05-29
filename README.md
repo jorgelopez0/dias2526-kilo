@@ -197,12 +197,9 @@ Se ha diseñado una **Arquitectura por Capas** para asegurar el *bajo acoplamien
 - **Infraestructura** (`src/infrastructure`): Gestiona los detalles técnicos periféricos, concretamente la persistencia en PostgreSQL mediante el ORM SQLAlchemy y la implementación de los Repositorios.
 
 ## 5.2 Diagrama de arquitectura
-![Arquitectura](docs/diagramas/arquitectura.png)
+![Arquitectura](docs/diagramas/images/DiagramaPaquetes.png)
 
-## 5.3 Diseño de clases
-![Clases](docs/diagramas/diseno_clases.png)
-
-## 5.4 Decisiones de diseño
+## 5.3 Decisiones de diseño
 - **Patrón Repositorio**: Se ha utilizado este patrón para aislar la capa de *Aplicación* de los detalles de la base de datos. Los servicios inyectan interfaces de repositorios, permitiendo que la persistencia pueda cambiar (ej. de PostgreSQL a SQLite) sin afectar la lógica del caso de uso.
 - **Separación Modelos Dominio vs ORM**: Las entidades de dominio (`models.py`) son independientes de *SQLAlchemy*. Los modelos de base de datos (`orm_models.py`) se limitan a definir la estructura y restricciones de las tablas. Los repositorios actúan como traductores entre ambos.
 - **Seguridad y JWT**: El *hashing* de contraseñas se realiza con `werkzeug.security` dentro de la entidad `Especialista`, y la generación del *token* JWT se implementa en el servicio de aplicación correspondiente.
@@ -217,37 +214,37 @@ Se ha diseñado una **Arquitectura por Capas** para asegurar el *bajo acoplamien
 ```
 src/
 ├── domain/
-│   └── models.py              # Entidades de dominio y lógica de negocio (Actualizado con CU03 y CU04)
+│   └── models.py              # Entidades de dominio y lógica de negocio
 ├── application/
 │   ├── login_service.py
 │   ├── registro_paciente_service.py
 │   ├── crear_procedimiento_service.py
-│   ├── registrar_informe_service.py   # <-- NUEVO: Servicio para el CU04
+│   ├── registrar_informe_service.py   
 │   ├── alta_paciente_service.py
 │   ├── consulta_procedimiento_service.py
 │   └── registro_analitica_service.py
 ├── infrastructure/
 │   ├── database.py            # Instancia centralizada de SQLAlchemy
 │   ├── orm_models.py          # Modelos SQLAlchemy (tablas)
-│   ├── repositories.py        # Repositorios (traductores ORM ↔ dominio)
+│   ├── repositories.py        # Repositorios (traductores ORM dominio)
 │   ├── security.py            # Decorador @requiere_token (JWT)
 │   ├── login_routes.py
 │   ├── registro_paciente_routes.py
 │   ├── crear_procedimiento_routes.py
-│   ├── registrar_informe_routes.py    # <-- NUEVO: Endpoint Flask para el CU04
+│   ├── registrar_informe_routes.py  
 │   ├── alta_paciente_routes.py
 │   ├── consulta_procedimiento_routes.py
 │   └── registro_analitica_routes.py
-└── main.py                    # Factoría de la aplicación Flask
+└── main.py                   
 tests/
-├── conftest.py                # Fixtures compartidos (BD en memoria, usuarios de prueba)
-├── test_models.py             # Pruebas unitarias de dominio (Actualizado con CU03 y CU04)
-├── test_routes.py             # Pruebas de integración CU01 y CU02
-├── test_crear_procedimiento.py     # <-- NUEVO: Pruebas de integración CU03
-├── test_registrar_informe.py       # <-- NUEVO: Pruebas de integración CU04
-├── test_alta_paciente.py      # Pruebas de integración CU07
-├── test_consulta_procedimiento.py  # Pruebas de integración CU06
-└── test_registro_analitica.py # Pruebas de integración CU05
+├── conftest.py                
+├── test_models.py             
+├── test_routes.py            
+├── test_crear_procedimiento.py     
+├── test_registrar_informe.py       
+├── test_alta_paciente.py     
+├── test_consulta_procedimiento.py 
+└── test_registro_analitica.py
 bruno/
 └── Clinica DIAS API/          # Colección Bruno para validación manual de endpoints
 ```
