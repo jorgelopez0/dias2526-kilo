@@ -1,5 +1,5 @@
 [![Pipeline](https://gitlab.inf.uva.es/daferna/dias2526-kilo/badges/main/pipeline.svg)](https://gitlab.inf.uva.es/daferna/dias2526-kilo/-/commits/main)
-[![Cobertura](https://gitlab.inf.uva.es/daferna/dias2526-kilo/badges/main/coverage.svg)](https://gitlab.inf.uva.es/daferna/dias2526-kilo/-/commits/main)
+
 
 # Práctica DIAS Grupo kilo
 
